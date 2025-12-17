@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine, AsyncConnec
 from sqlalchemy.exc import IntegrityError
 
 # По умолчанию SQLite в текущем каталоге.
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./numbers.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:////data/numbers.db")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
 logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s %(levelname)s app %(message)s")

@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mono
+  namespace: ns-18
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mono }
+  template:
+    metadata:
+      labels: { app: mono }
+    spec:
+      containers:
+        - name: mono
+          image: alkapone740/three-tier:mono-1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: "sqlite+aiosqlite:////data/numbers.db"
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: MAX_N
+              value: "9223372036854775807"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet: { path: /docs, port: 8000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /docs, port: 8000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "256Mi" }
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mono
+  namespace: ns-18
+spec:
+  selector: { app: mono }
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mono
+  namespace: ns-18
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: dcs-18.hse.ru  
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mono
+                port:
+                  number: 8000
